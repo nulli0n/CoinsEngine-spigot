@@ -1,0 +1,80 @@
+Command:
+  Argument:
+    Name:
+      Currency: moneta
+      Page: pagina
+      Plugin: plugin
+  Migrate:
+    Desc: Migrare i dati da un altro(i) plugin.
+    Error:
+      Plugin: <gray>Plugin non supportato o non installato!</gray>
+    Start: <gray>È iniziata la migrazione dei dati da <yellow>%name%</yellow>! Questo potrebbe richiedere del tempo.</gray>
+    Done: <gray>Dati migrati da <yellow>%name%</yellow>!</gray>
+  Reset:
+    Desc: Ripristinare i saldi di un giocatore.
+    Done: <gray>Tutti i saldi della moneta per <yellow>%player_name%</yellow> sono stati ripristinati!</gray>
+  Wipe:
+    Desc: Ripristinare la moneta per tutti gli utenti.
+    Start: <gray>È iniziata la cancellazione dei dati della moneta per <yellow>%currency_name%</yellow>. Questo potrebbe richiedere del tempo...</gray>
+    Finish: <gray>La cancellazione dei dati della moneta per <yellow>%currency_name%</yellow> è stata completata.</gray>
+  Currency:
+    Root:
+      Desc: "Comandi della moneta %currency_name%."
+    Balance:
+      Desc: Visualizzare il saldo.
+    Give:
+      Desc: Aggiungere moneta a un giocatore.
+      Done: "<gray>Sono stati aggiunti <yellow>%amount%</yellow> al saldo di <yellow>%player_name%</yellow>. Nuovo saldo: <yellow>%balance%</yellow>.</gray>"
+      Notify: "<gray>Ti sono stati aggiunti <yellow>%amount%</yellow> sul tuo conto!</gray>"
+    GiveAll:
+      Desc: Aggiungere moneta a tutti i giocatori connessi.
+      Done: "<gray>Sono stati aggiunti <yellow>%amount%</yellow> a <yellow>tutti i giocatori connessi</yellow>.</gray>"
+    Take:
+      Desc: Rimuovere moneta da un giocatore.
+      Done: "<gray>Sono stati rimossi <yellow>%amount%</yellow> dal saldo di <yellow>%player_name%</yellow>. Nuovo saldo: <yellow>%balance%</yellow>.</gray>"
+      Notify: "<gray>Ti sono stati detratti <yellow>%amount%</yellow> dal tuo conto.</gray>"
+    Set:
+      Desc: Impostare il saldo della moneta di un giocatore.
+      Done: "<gray>Il saldo di <yellow>%currency_name%</yellow> di <yellow>%player_name%</yellow> è stato impostato su <yellow>%balance%</yellow>.</gray>"
+      Notify: "<gray>Il tuo saldo di <yellow>%currency_name%</yellow> è stato impostato su <yellow>%amount%</yellow>.</gray>"
+    Send:
+      Desc: Trasferire moneta a un giocatore.
+      Error:
+        NotEnough: <gray>Non hai abbastanza <red>%currency_name%</lred>!</gray>
+        TooLow: <gray>Non puoi inviare meno di <red>%amount%</red>!</gray>
+        NoPayments: <gray><red>%player_name%</red> non accetta <red>%currency_name%</red>!</gray>
+      Done:
+        Sender: "<gray>Hai inviato <yellow>%amount%</yellow> a <yellow>%player_name%</yellow>!</gray>"
+        Notify: "<gray>Hai ricevuto <yellow>%amount%</yellow> da <yellow>%player_name%</yellow>!</gray>"
+    Payments:
+      Desc: Attivare/disattivare l'accettazione dei pagamenti da altri giocatori.
+      Toggle: "<gray>Accettazione dei pagamenti di <yellow>%currency_name%</yellow>: <yellow>%state%</yellow>.</gray>"
+      Target: "<gray>Accettazione dei pagamenti di <yellow>%currency_name%</yellow> per <yellow>%player_name%</yellow>: <yellow>%state%</yellow>.</gray>"
+    Exchange:
+      Desc: Scambiare moneta.
+    Top:
+      Desc: Elenco dei giocatori con il saldo più alto.
+      List:
+        - <noprefix>
+        - <cyan><b>%currency_name% Top:</b></cyan>
+        - ' '
+        - '%entry%'
+        - ' '
+        - <gray>Pagina <cyan>%current%</cyan> di <cyan>%max%</cyan>.</gray>
+        - ' '
+      Entry: "<cyan>%pos%. <gray>%player_name%: </gray>%balance%</cyan>"
+Currency:
+  Balance:
+    Display:
+      Own: "<gray>Saldo: <yellow>%balance%</yellow>.</gray>"
+      Others: "<gray>Saldo di <yellow>%player_name%</yellow>: <yellow>%balance%</yellow>.</gray>"
+  Exchange:
+    Error:
+      Disabled: "<gray><lred>%currency_name%</red> non può essere scambiata!</gray>"
+      NoRate: "<gray><red>%currency_name%</red> non può essere scambiata con <red>%name%</red>!</gray>"
+      LowAmount: "<gray>La quantità di <red>%currency_name%</red> è troppo bassa per lo scambio!</gray>"
+      LimitExceed: "<gray>Potresti ottenere <red>%amount%</red>, ma non puoi avere più di <red>%max%</red> in totale!</gray>"
+      LowBalance: "<gray>Non hai <red>%amount%</red> per lo scambio!</gray>"
+    Success: "<gray>Hai scambiato <yellow>%balance%</yellow> per <yellow>%amount%</yellow>!</gray>"
+  Error:
+    Invalid: "<gray><lred>%value%</red> non è una moneta valida!</gray>"
