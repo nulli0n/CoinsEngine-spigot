@@ -1,0 +1,80 @@
+Command:
+  Argument:
+    Name:
+      Currency: moneta
+      Page: pagina
+      Plugin: plugin
+  Migrate:
+    Desc: Migrare i dati da un altro(i) plugin.
+    Error:
+      Plugin: <lgray>Plugin non supportato o non installato!</lgray>
+    Start: <lgray>È iniziata la migrazione dei dati da <lyellow>%name%</lyellow>! Questo potrebbe richiedere del tempo.</lgray>
+    Done: <lgray>Dati migrati da <lyellow>%name%</lyellow>!</lgray>
+  Reset:
+    Desc: Ripristinare i saldi di un giocatore.
+    Done: <lgray>Tutti i saldi della moneta per <lyellow>%player_name%</lyellow> sono stati ripristinati!</lgray>
+  Wipe:
+    Desc: Ripristinare la moneta per tutti gli utenti.
+    Start: <lgray>È iniziata la cancellazione dei dati della moneta per <lyellow>%currency_name%</lyellow>. Questo potrebbe richiedere del tempo...</lgray>
+    Finish: <lgray>La cancellazione dei dati della moneta per <lyellow>%currency_name%</lyellow> è stata completata.</lgray>
+  Currency:
+    Root:
+      Desc: "Comandi della moneta %currency_name%."
+    Balance:
+      Desc: Visualizzare il saldo.
+    Give:
+      Desc: Aggiungere moneta a un giocatore.
+      Done: "<lgray>Sono stati aggiunti <lyellow>%amount%</lyellow> al saldo di <lyellow>%player_name%</lyellow>. Nuovo saldo: <lyellow>%balance%</lyellow>.</lgray>"
+      Notify: "<lgray>Ti sono stati aggiunti <lyellow>%amount%</lyellow sul tuo conto!</lgray>"
+    GiveAll:
+      Desc: Aggiungere moneta a tutti i giocatori connessi.
+      Done: "<lgray>Sono stati aggiunti <lyellow>%amount%</lyellow> a <lyellow>tutti i giocatori connessi</lyellow>.</lgray>"
+    Take:
+      Desc: Rimuovere moneta da un giocatore.
+      Done: "<lgray>Sono stati rimossi <lyellow>%amount%</lyellow> dal saldo di <lyellow>%player_name%</lyellow>. Nuovo saldo: <lyellow>%balance%</lyellow>.</lgray>"
+      Notify: "<lgray>Ti sono stati detratti <lyellow>%amount%</lyellow dal tuo conto.</lgray>"
+    Set:
+      Desc: Impostare il saldo della moneta di un giocatore.
+      Done: "<lgray>Il saldo di <lyellow>%currency_name%</lyellow> di <lyellow>%player_name%</lyellow> è stato impostato su <lyellow>%balance%</lyellow>.</lgray>"
+      Notify: "<lgray>Il tuo saldo di <lyellow>%currency_name%</lyellow> è stato impostato su <lyellow>%amount%</lyellow>.</lgray>"
+    Send:
+      Desc: Trasferire moneta a un giocatore.
+      Error:
+        NotEnough: <lgray>Non hai abbastanza <lred>%currency_name%</lred>!</lgray>
+        TooLow: <lgray>Non puoi inviare meno di <lred>%amount%</lred>!</lgray>
+        NoPayments: <lgray><lred>%player_name%</lred> non accetta <lred>%currency_name%</lred>!</lgray>
+      Done:
+        Sender: "<lgray>Hai inviato <lyellow>%amount%</lyellow a <lyellow>%player_name%</lyellow>!</lgray>"
+        Notify: "<lgray>Hai ricevuto <lyellow>%amount%</lyellow da <lyellow>%player_name%</lyellow>!</lgray>"
+    Payments:
+      Desc: Attivare/disattivare l'accettazione dei pagamenti da altri giocatori.
+      Toggle: "<lgray>Accettazione dei pagamenti di <lyellow>%currency_name%</lyellow>: <lyellow>%state%</lyellow>.</lgray>"
+      Target: "<lgray>Accettazione dei pagamenti di <lyellow>%currency_name%</lyellow> per <lyellow>%player_name%</lyellow>: <lyellow>%state%</lyellow>.</lgray>"
+    Exchange:
+      Desc: Scambiare moneta.
+    Top:
+      Desc: Elenco dei giocatori con il saldo più alto.
+      List:
+        - <noprefix>
+        - <cyan><b>%currency_name% Top:</b></cyan>
+        - ' '
+        - '%entry%'
+        - ' '
+        - <lgray>Pagina <cyan>%current%</cyan> di <cyan>%max%</cyan>.</lgray>
+        - ' '
+      Entry: "<cyan>%pos%. <gray>%player_name%: </gray>%balance%</cyan>"
+Currency:
+  Balance:
+    Display:
+      Own: "<lgray>Saldo: <lyellow>%balance%</lyellow>.</lgray>"
+      Others: "<lgray>Saldo di <lyellow>%player_name%</lyellow>: <lyellow>%balance%</lyellow>.</lgray>"
+  Exchange:
+    Error:
+      Disabled: "<lgray><lred>%currency_name%</lred> non può essere scambiata!</lgray>"
+      NoRate: "<lgray><lred>%currency_name%</lred> non può essere scambiata con <lred>%name%</lred>!</lgray>"
+      LowAmount: "<lgray>La quantità di <lred>%currency_name%</lred> è troppo bassa per lo scambio!</lgray>"
+      LimitExceed: "<lgray>Potresti ottenere <lred>%amount%</lred>, ma non puoi avere più di <lred>%max%</lred> in totale!</lgray>"
+      LowBalance: "<lgray>Non hai <lred>%amount%</lred per lo scambio!</lgray>"
+    Success: "<lgray>Hai scambiato <lyellow>%balance%</lyellow per <lyellow>%amount%</lyellow>!</lgray>"
+  Error:
+    Invalid: "<lgray><lred>%value%</lred> non è una moneta valida!</lgray>"
