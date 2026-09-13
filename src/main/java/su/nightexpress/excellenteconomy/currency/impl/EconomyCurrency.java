@@ -251,10 +251,17 @@ public class EconomyCurrency extends AbstractCurrency implements Economy {
                 this), EconomyResponse.ResponseType.FAILURE, Lang.ECONOMY_ERROR_INSUFFICIENT_FUNDS.text());
         }
 
-        OperationResult result = this.api.currencyManager().remove(this.operationContext(), user, this, amount);
-        EconomyResponse.ResponseType type = result == OperationResult.SUCCESS ? EconomyResponse.ResponseType.SUCCESS : EconomyResponse.ResponseType.FAILURE;
+        // Takes it atomically rather than trusting the check above, which is a separate read:
+        // a Vault withdrawal that lost a race would otherwise clamp the balance and report
+        // success, and Vault callers charge for things on that answer.
+        OperationResult result = this.api.currencyManager().removeIfEnough(this.operationContext(), user, this,
+            amount);
+        if (result != OperationResult.SUCCESS) {
+            return new EconomyResponse(amount, user.getBalance(this), EconomyResponse.ResponseType.FAILURE,
+                Lang.ECONOMY_ERROR_INSUFFICIENT_FUNDS.text());
+        }
 
-        return new EconomyResponse(amount, user.getBalance(this), type, null);
+        return new EconomyResponse(amount, user.getBalance(this), EconomyResponse.ResponseType.SUCCESS, null);
     }
 
     @NotNull
