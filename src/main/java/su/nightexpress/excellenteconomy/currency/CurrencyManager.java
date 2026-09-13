@@ -561,11 +561,45 @@ public class CurrencyManager extends AbstractManager<EconomyPlugin> {
     @NonNull
     public OperationResult remove(@NonNull OperationContext context, @NonNull CoinsUser user,
                                   @NonNull ExcellentCurrency currency, double amount) {
+        return this.remove(context, user, currency, amount, false);
+    }
+
+    /**
+     * Takes the amount from the user, but only if their balance covers it.
+     *
+     * <p>Unlike {@link #remove(OperationContext, CoinsUser, ExcellentCurrency, double)}, which
+     * clamps the balance at zero and reports success either way, this refuses the operation when
+     * the balance is short. The comparison and the removal are atomic, so this is what a paid
+     * action should use: checking the balance and then taking it are two calls that can be raced.
+     *
+     * @return {@link OperationResult#SUCCESS} when the amount was taken, {@link
+     *     OperationResult#FAILURE} when the balance did not cover it.
+     */
+    @NonNull
+    public OperationResult removeIfEnough(@NonNull OperationContext context, @NonNull Player player,
+                                          @NonNull ExcellentCurrency currency, double amount) {
+        return this.removeIfEnough(context, this.userManager.getOrFetch(player), currency, amount);
+    }
+
+    @NonNull
+    public OperationResult removeIfEnough(@NonNull OperationContext context, @NonNull CoinsUser user,
+                                          @NonNull ExcellentCurrency currency, double amount) {
+        return this.remove(context, user, currency, amount, true);
+    }
+
+    @NonNull
+    private OperationResult remove(@NonNull OperationContext context, @NonNull CoinsUser user,
+                                   @NonNull ExcellentCurrency currency, double amount, boolean requireEnough) {
         if (!this.assertOperationsEnabled(context)) return OperationResult.FAILURE;
 
         OperationExecutor executor = context.getExecutor();
 
-        user.removeBalance(currency, amount);
+        if (requireEnough) {
+            if (!user.removeBalanceIfEnough(currency, amount)) return OperationResult.FAILURE;
+        }
+        else {
+            user.removeBalance(currency, amount);
+        }
         user.markDirty();
 
         if (this.logger != null && context.shouldNotifyLogger()) {
@@ -720,10 +754,17 @@ public class CurrencyManager extends AbstractManager<EconomyPlugin> {
             return false;
         }
 
+        // The sender is debited first and only atomically: the balance check above and this
+        // removal are separate operations, and several transfers fired within the same tick can
+        // all pass that check before any of them deducts anything. Crediting the target first
+        // would then hand out the amount more than once.
+        if (!fromUser.removeBalanceIfEnough(currency, amount)) {
+            currency.sendPrefixed(Lang.CURRENCY_SEND_ERROR_NOT_ENOUGH, sender);
+            return false;
+        }
+        fromUser.markDirty();
         targetUser.addBalance(currency, amount);
         targetUser.markDirty();
-        fromUser.removeBalance(currency, amount);
-        fromUser.markDirty();
 
         currency.sendPrefixed(Lang.CURRENCY_SEND_DONE_SENDER, sender, builder -> builder
             .with(EconomyPlaceholders.GENERIC_AMOUNT, () -> currency.format(amount))
@@ -800,7 +841,14 @@ public class CurrencyManager extends AbstractManager<EconomyPlugin> {
             return false;
         }
 
-        user.removeBalance(sourceCurrency, amount);
+        // Same reasoning as in send(): take the source currency atomically before granting the
+        // target one, so racing exchanges cannot each pass the balance check above.
+        if (!user.removeBalanceIfEnough(sourceCurrency, amount)) {
+            sourceCurrency.sendPrefixed(Lang.CURRENCY_EXCHANGE_ERROR_LOW_BALANCE, player, builder -> builder
+                .with(EconomyPlaceholders.GENERIC_AMOUNT, () -> sourceCurrency.format(amount))
+            );
+            return false;
+        }
         user.addBalance(targetCurrency, result);
         user.markDirty();
 

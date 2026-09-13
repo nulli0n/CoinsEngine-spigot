@@ -69,6 +69,41 @@ public class UserBalance {
         this.balanceMap.compute(currencyId, (k, v) -> Math.max(0, (v == null ? 0D : v) - Math.abs(amount)));
     }
 
+    /**
+     * Removes the amount from the currency balance, but only if the balance covers it.
+     *
+     * @param currency Currency to take from.
+     * @param amount   Amount to take.
+     * @return Whether the balance covered the amount and was reduced by it.
+     */
+    public boolean removeIfEnough(@NonNull ExcellentCurrency currency, double amount) {
+        return this.removeIfEnough(currency.getId(), amount);
+    }
+
+    /**
+     * Removes the amount from the currency balance, but only if the balance covers it. The
+     * comparison and the removal are a single atomic operation, so a concurrent change to the
+     * same currency cannot slip between them.
+     *
+     * @param currencyId Id of the currency to take from.
+     * @param amount     Amount to take.
+     * @return Whether the balance covered the amount and was reduced by it.
+     */
+    public boolean removeIfEnough(@NonNull String currencyId, double amount) {
+        double required = Math.abs(amount);
+        boolean[] removed = new boolean[1];
+
+        this.balanceMap.compute(currencyId, (k, v) -> {
+            double balance = Math.max(0, v == null ? 0D : v);
+            if (balance < required) return v;
+
+            removed[0] = true;
+            return balance - required;
+        });
+
+        return removed[0];
+    }
+
     public void set(@NonNull ExcellentCurrency currency, double amount) {
         this.set(currency.getId(), currency.floorAndLimit(amount));
     }

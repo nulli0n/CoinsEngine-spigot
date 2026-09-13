@@ -126,6 +126,52 @@ public interface ExcellentEconomyAPI {
                      @NonNull OperationContext context);
 
 
+    /**
+     * Takes the amount from the player, but only if their balance covers it.
+     *
+     * <p>The plain withdraw methods never refuse: they clamp the balance at zero and report
+     * success, so taking more than a player owns looks like a paid transaction. These methods
+     * compare and take in one atomic step instead, which is what anything charging for something
+     * should use — checking the balance and then withdrawing it are two calls, and a balance
+     * change landing between them is invisible to both.
+     *
+     * @return Whether the balance covered the amount and was reduced by it.
+     */
+    boolean withdrawIfEnough(@NonNull Player player, @NonNull String currencyId, double amount);
+
+    boolean withdrawIfEnough(@NonNull Player player, @NonNull String currencyId, double amount,
+                             @NonNull OperationContext context);
+
+    boolean withdrawIfEnough(@NonNull Player player, @NonNull ExcellentCurrency currency, double amount);
+
+    boolean withdrawIfEnough(@NonNull Player player, @NonNull ExcellentCurrency currency, double amount,
+                             @NonNull OperationContext context);
+
+    /**
+     * Takes the amount from the player, but only if their balance covers it. See {@link
+     * #withdrawIfEnough(Player, ExcellentCurrency, double)}.
+     *
+     * @return {@link OperationResult#SUCCESS} when the amount was taken, {@link
+     *     OperationResult#FAILURE} when the balance did not cover it or the player is unknown.
+     */
+    @NonNull
+    CompletableFuture<OperationResult> withdrawIfEnoughAsync(@NonNull UUID playerId, @NonNull String currencyId,
+                                                             double amount);
+
+    @NonNull
+    CompletableFuture<OperationResult> withdrawIfEnoughAsync(@NonNull UUID playerId, @NonNull String currencyId,
+                                                             double amount, @NonNull OperationContext context);
+
+    @NonNull
+    CompletableFuture<OperationResult> withdrawIfEnoughAsync(@NonNull UUID playerId,
+                                                             @NonNull ExcellentCurrency currency, double amount);
+
+    @NonNull
+    CompletableFuture<OperationResult> withdrawIfEnoughAsync(@NonNull UUID playerId,
+                                                             @NonNull ExcellentCurrency currency, double amount,
+                                                             @NonNull OperationContext context);
+
+
     @NonNull
     CompletableFuture<OperationResult> setBalanceAsync(@NonNull UUID playerId, @NonNull String currencyId,
                                                        double amount);

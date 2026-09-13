@@ -247,6 +247,65 @@ public class ExcellentEconomyProvider implements ExcellentEconomyAPI {
 
 
     @Override
+    public boolean withdrawIfEnough(@NonNull Player player, @NonNull String currencyId, double amount) {
+        return this.withdrawIfEnough(player, currencyId, amount, this.defaultContext);
+    }
+
+    @Override
+    public boolean withdrawIfEnough(@NonNull Player player, @NonNull String currencyId, double amount,
+                                    @NonNull OperationContext context) {
+        return this.currencyById(currencyId).map(currency -> this.withdrawIfEnough(player, currency, amount, context))
+            .orElse(false);
+    }
+
+    @Override
+    public boolean withdrawIfEnough(@NonNull Player player, @NonNull ExcellentCurrency currency, double amount) {
+        return this.withdrawIfEnough(player, currency, amount, this.defaultContext);
+    }
+
+    @Override
+    public boolean withdrawIfEnough(@NonNull Player player, @NonNull ExcellentCurrency currency, double amount,
+                                    @NonNull OperationContext context) {
+        return this.currencyManager().removeIfEnough(context, player, currency, amount) == OperationResult.SUCCESS;
+    }
+
+    @Override
+    @NonNull
+    public CompletableFuture<OperationResult> withdrawIfEnoughAsync(@NonNull UUID playerId,
+                                                                    @NonNull String currencyId, double amount) {
+        return this.withdrawIfEnoughAsync(playerId, currencyId, amount, this.defaultContext);
+    }
+
+    @Override
+    @NonNull
+    public CompletableFuture<OperationResult> withdrawIfEnoughAsync(@NonNull UUID playerId,
+                                                                    @NonNull String currencyId, double amount,
+                                                                    @NonNull OperationContext context) {
+        return this.currencyById(currencyId)
+            .map(currency -> this.withdrawIfEnoughAsync(playerId, currency, amount, context))
+            .orElse(CompletableFuture.completedFuture(OperationResult.FAILURE));
+    }
+
+    @Override
+    @NonNull
+    public CompletableFuture<OperationResult> withdrawIfEnoughAsync(@NonNull UUID playerId,
+                                                                    @NonNull ExcellentCurrency currency,
+                                                                    double amount) {
+        return this.withdrawIfEnoughAsync(playerId, currency, amount, this.defaultContext);
+    }
+
+    @Override
+    @NonNull
+    public CompletableFuture<OperationResult> withdrawIfEnoughAsync(@NonNull UUID playerId,
+                                                                    @NonNull ExcellentCurrency currency, double amount,
+                                                                    @NonNull OperationContext context) {
+        return this.userManager().loadByIdAsync(playerId)
+            .thenApply(opt -> opt.map(user -> this.currencyManager().removeIfEnough(context, user, currency, amount))
+                .orElse(OperationResult.FAILURE));
+    }
+
+
+    @Override
     @NonNull
     public CompletableFuture<OperationResult> setBalanceAsync(@NonNull UUID playerId, @NonNull String currencyId,
                                                               double amount) {

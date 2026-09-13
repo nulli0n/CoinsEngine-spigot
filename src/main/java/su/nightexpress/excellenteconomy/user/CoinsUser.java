@@ -85,6 +85,36 @@ public class CoinsUser extends UserTemplate {
         this.editBalance(currency, lookup -> lookup.remove(currency, amount));
     }
 
+    /**
+     * Removes the amount from the user's balance of specific currency, but only if the balance
+     * covers it, and fires the ChangeBalanceEvent event. If event was cancelled, the balance is
+     * set back to previous (old) value.
+     *
+     * <p>The comparison and the removal are a single atomic operation, so a concurrent change to
+     * the same currency cannot slip between them. Prefer this over checking the balance and then
+     * calling {@link #removeBalance(ExcellentCurrency, double)}: those two calls can be raced,
+     * and the removal on its own clamps at zero instead of refusing.
+     *
+     * @param currency Currency to take from.
+     * @param amount   Amount to take.
+     * @return Whether the balance covered the amount and was reduced by it.
+     */
+    public boolean removeBalanceIfEnough(@NonNull ExcellentCurrency currency, double amount) {
+        double oldBalance = this.getBalance(currency);
+
+        if (!this.balance.removeIfEnough(currency, amount)) return false;
+
+        ChangeBalanceEvent event = new ChangeBalanceEvent(this, currency, oldBalance, this.getBalance(currency));
+        Bukkit.getPluginManager().callEvent(event);
+
+        if (event.isCancelled()) {
+            this.balance.set(currency, oldBalance);
+            return false;
+        }
+
+        return true;
+    }
+
     public void setBalance(@NonNull ExcellentCurrency currency, double amount) {
         this.editBalance(currency, lookup -> lookup.set(currency, amount));
     }
