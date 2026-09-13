@@ -87,8 +87,8 @@ public class CoinsUser extends UserTemplate {
 
     /**
      * Removes the amount from the user's balance of specific currency, but only if the balance
-     * covers it, and fires the ChangeBalanceEvent event. If event was cancelled, the balance is
-     * set back to previous (old) value.
+     * covers it, and fires the ChangeBalanceEvent event. If event was cancelled, the amount is
+     * put back.
      *
      * <p>The comparison and the removal are a single atomic operation, so a concurrent change to
      * the same currency cannot slip between them. Prefer this over checking the balance and then
@@ -108,7 +108,11 @@ public class CoinsUser extends UserTemplate {
         Bukkit.getPluginManager().callEvent(event);
 
         if (event.isCancelled()) {
-            this.balance.set(currency, oldBalance);
+            // Puts back what was taken instead of writing the old balance over the current one,
+            // which would swallow any deposit that landed while the event was being handled.
+            // There would be no point taking the amount atomically only to undo it with a
+            // read-modify-write.
+            this.balance.add(currency, amount);
             return false;
         }
 
